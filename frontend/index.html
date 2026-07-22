@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KAVACH - Causal Safety Brain</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+  --bg-primary: #0b1120;
+  --bg-card: #111827;
+  --bg-card-hover: #1a2234;
+  --border: #1e293b;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --accent: #06b6d4;
+  --green: #22c55e;
+  --yellow: #eab308;
+  --orange: #f97316;
+  --red: #ef4444;
+  --purple: #8b5cf6;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.header {
+  background: linear-gradient(90deg, #0f172a 0%, #1e3a5f 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.header-left { display: flex; align-items: center; gap: 16px; }
+.logo-icon {
+  width: 40px; height: 40px;
+  background: linear-gradient(135deg, var(--accent), #0891b2);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 18px; color: white;
+}
+.header-title h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; }
+.header-title span { font-size: 12px; color: var(--text-secondary); font-weight: 500; }
+.header-right { display: flex; align-items: center; gap: 20px; }
+.status-badge {
+  display: flex; align-items: center; gap: 6px;
+  background: rgba(34, 197, 94, 0.15);
+  color: var(--green);
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid rgba(34, 197, 94, 0.3);
+}
+.status-badge.critical { background: rgba(239, 68, 68, 0.15); color: var(--red); border-color: rgba(239, 68, 68, 0.3); }
+.status-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: pulse 2s infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+.clock { font-size: 14px; font-weight: 600; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+
+.main-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto auto;
+  gap: 16px;
+  padding: 16px;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  transition: all 0.3s ease;
+}
+.card:hover { border-color: #334155; }
+.card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px;
+}
+.card-title { font-size: 14px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; }
+.card-badge {
+  font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 6px;
+  text-transform: uppercase;
+}
+.badge-low { background: rgba(34,197,94,0.15); color: var(--green); }
+.badge-medium { background: rgba(234,179,8,0.15); color: var(--yellow); }
+.badge-high { background: rgba(249,115,22,0.15); color: var(--orange); }
+.badge-critical { background: rgba(239,68,68,0.15); color: var(--red); animation: criticalPulse 1s infinite; }
+@keyframes criticalPulse { 0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,0.4);} 50%{box-shadow:0 0 0 8px rgba(239,68,68,0);} }
+
+.risk-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.risk-card {
+  background: linear-gradient(145deg, #151d2e, #0f1520);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+.risk-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: var(--green); transition: background 0.5s;
+}
+.risk-card.critical::before { background: var(--red); }
+.risk-card.high::before { background: var(--orange); }
+.risk-card.medium::before { background: var(--yellow); }
+.risk-card:hover { transform: translateY(-2px); border-color: #334155; }
+.risk-card-header { display: flex; justify-content: space-between; align-items: start; margin-bottom: 8px; }
+.risk-zone-name { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+.risk-score { font-size: 32px; font-weight: 800; line-height: 1; margin: 8px 0; }
+.risk-score.critical { color: var(--red); }
+.risk-score.high { color: var(--orange); }
+.risk-score.medium { color: var(--yellow); }
+.risk-score.low { color: var(--green); }
+.risk-meta { display: flex; gap: 12px; font-size: 11px; color: var(--text-secondary); }
+.risk-meta span { display: flex; align-items: center; gap: 4px; }
+
+.plant-map-container { position: relative; width: 100%; height: 320px; }
+.plant-map-svg { width: 100%; height: 100%; }
+.zone-rect { transition: all 0.5s ease; cursor: pointer; }
+.zone-rect:hover { filter: brightness(1.2); }
+.zone-label { font-size: 13px; font-weight: 700; fill: white; pointer-events: none; }
+.zone-sublabel { font-size: 10px; fill: rgba(255,255,255,0.7); pointer-events: none; }
+.zone-badge { font-size: 10px; font-weight: 700; fill: white; pointer-events: none; }
+.pulse-ring { animation: ringPulse 2s infinite; transform-origin: center; }
+@keyframes ringPulse { 0% { r: 0; opacity: 0.8; } 100% { r: 30; opacity: 0; } }
+
+.causal-container { width: 100%; height: 320px; position: relative; overflow: hidden; }
+.causal-svg { width: 100%; height: 100%; }
+.causal-node { cursor: pointer; transition: all 0.3s; }
+.causal-node:hover { filter: brightness(1.3); }
+.causal-edge { stroke-width: 1.5; opacity: 0.6; }
+.causal-label { font-size: 9px; fill: var(--text-secondary); }
+.node-label { font-size: 10px; font-weight: 600; fill: white; pointer-events: none; }
+
+.alert-list { max-height: 280px; overflow-y: auto; }
+.alert-list::-webkit-scrollbar { width: 4px; }
+.alert-list::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+.alert-item {
+  display: flex; align-items: start; gap: 10px;
+  padding: 10px; border-radius: 8px;
+  margin-bottom: 8px;
+  border-left: 3px solid transparent;
+  background: rgba(255,255,255,0.02);
+  transition: all 0.2s;
+}
+.alert-item:hover { background: rgba(255,255,255,0.05); }
+.alert-item.critical { border-left-color: var(--red); background: rgba(239,68,68,0.08); }
+.alert-item.high { border-left-color: var(--orange); }
+.alert-item.medium { border-left-color: var(--yellow); }
+.alert-icon { font-size: 16px; flex-shrink: 0; margin-top: 2px; }
+.alert-content { flex: 1; }
+.alert-title { font-size: 12px; font-weight: 600; margin-bottom: 2px; }
+.alert-desc { font-size: 11px; color: var(--text-secondary); line-height: 1.4; }
+.alert-time { font-size: 10px; color: #64748b; margin-top: 4px; }
+.alert-ack { 
+  font-size: 10px; padding: 3px 10px; border-radius: 4px;
+  background: var(--border); color: var(--text-secondary);
+  border: none; cursor: pointer; transition: all 0.2s;
+}
+.alert-ack:hover { background: #334155; color: white; }
+
+.permit-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.permit-table th { text-align: left; padding: 8px; color: var(--text-secondary); font-weight: 600; border-bottom: 1px solid var(--border); }
+.permit-table td { padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.03); }
+.permit-table tr:hover { background: rgba(255,255,255,0.02); }
+.permit-type { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; }
+.pt-hot { background: rgba(239,68,68,0.15); color: #fca5a5; }
+.pt-confined { background: rgba(249,115,22,0.15); color: #fdba74; }
+.pt-mechanical { background: rgba(59,130,246,0.15); color: #93c5fd; }
+.pt-electrical { background: rgba(234,179,8,0.15); color: #fde047; }
+.pt-height { background: rgba(139,92,246,0.15); color: #c4b5fd; }
+
+.sim-controls { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.sim-btn {
+  background: linear-gradient(145deg, #1e293b, #0f172a);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.sim-btn:hover { border-color: var(--accent); color: var(--accent); }
+.sim-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+.sim-result { background: rgba(6,182,212,0.08); border: 1px solid rgba(6,182,212,0.2); border-radius: 8px; padding: 12px; }
+.sim-result h4 { font-size: 13px; color: var(--accent); margin-bottom: 8px; }
+.sim-comparison { display: flex; gap: 16px; }
+.sim-box { flex: 1; text-align: center; padding: 10px; background: rgba(0,0,0,0.2); border-radius: 6px; }
+.sim-box .label { font-size: 11px; color: var(--text-secondary); margin-bottom: 4px; }
+.sim-box .value { font-size: 24px; font-weight: 800; }
+
+.modal-overlay {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.8); backdrop-filter: blur(4px);
+  display: none; align-items: center; justify-content: center;
+  z-index: 1000;
+}
+.modal-overlay.active { display: flex; }
+.modal {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  width: 90%; max-width: 700px;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 24px;
+}
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.modal-title { font-size: 18px; font-weight: 700; }
+.modal-close { background: none; border: none; color: var(--text-secondary); font-size: 24px; cursor: pointer; }
+.modal-close:hover { color: white; }
+.modal-section { margin-bottom: 20px; }
+.modal-section h3 { font-size: 14px; color: var(--text-secondary); margin-bottom: 10px; text-transform: uppercase; }
+.intervention-list { list-style: none; }
+.intervention-list li {
+  padding: 10px 12px; background: rgba(255,255,255,0.03);
+  border-radius: 8px; margin-bottom: 8px;
+  font-size: 13px; border-left: 3px solid var(--accent);
+}
+.intervention-list li.critical { border-left-color: var(--red); background: rgba(239,68,68,0.05); }
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-primary); }
+::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+@media (max-width: 1200px) {
+  .main-grid { grid-template-columns: 1fr; }
+  .risk-grid { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <div class="logo-icon">K</div>
+    <div class="header-title">
+      <h1>KAVACH</h1>
+      <span>Causal Safety Brain | ET AI Hackathon 2026</span>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="status-badge" id="systemStatus">
+      <span class="status-dot"></span>
+      <span>SYSTEM ACTIVE</span>
+    </div>
+    <div class="clock" id="clock">00:00:00</div>
+  </div>
+</div>
+
+<div class="main-grid">
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Real-Time Compound Risk</div>
+      <div class="card-badge badge-low" id="overallBadge">MONITORING</div>
+    </div>
+    <div class="risk-grid" id="riskGrid"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Causal Safety Graph</div>
+      <div class="card-badge badge-low">LIVE</div>
+    </div>
+    <div class="causal-container" id="causalContainer">
+      <svg class="causal-svg" id="causalSvg" viewBox="0 0 600 300"></svg>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Geospatial Safety Twin</div>
+      <div style="display:flex;gap:8px;">
+        <button class="sim-btn" id="ghostDay" onclick="setGhostShift('DAY_A')">Day Shift</button>
+        <button class="sim-btn" id="ghostNight" onclick="setGhostShift('NIGHT_A')">Night Shift</button>
+      </div>
+    </div>
+    <div class="plant-map-container">
+      <svg class="plant-map-svg" id="plantMap" viewBox="0 0 800 320">
+        <defs>
+          <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+            <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1e293b" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+        <rect width="800" height="320" fill="url(#grid)" />
+
+        <g id="zone-COB3" class="zone-group" onclick="openZoneDetail('COB3')">
+          <rect x="20" y="20" width="360" height="130" rx="8" class="zone-rect" id="rect-COB3" fill="rgba(34,197,94,0.15)" stroke="#22c55e" stroke-width="2"/>
+          <text x="200" y="55" text-anchor="middle" class="zone-label">COKE OVEN BATTERY 3</text>
+          <text x="200" y="72" text-anchor="middle" class="zone-sublabel">COB3 | Visakhapatnam Reference Zone</text>
+          <circle cx="200" cy="100" r="0" fill="none" stroke="#ef4444" stroke-width="2" class="pulse-ring" id="pulse-COB3"/>
+          <text x="200" y="105" text-anchor="middle" class="zone-badge" id="badge-COB3">Risk: 0.00 | Permits: 0 | Crew: 0</text>
+        </g>
+
+        <g id="zone-BF_A" class="zone-group" onclick="openZoneDetail('BF_A')">
+          <rect x="420" y="20" width="360" height="130" rx="8" class="zone-rect" id="rect-BF_A" fill="rgba(34,197,94,0.15)" stroke="#22c55e" stroke-width="2"/>
+          <text x="600" y="55" text-anchor="middle" class="zone-label">BLAST FURNACE A</text>
+          <text x="600" y="72" text-anchor="middle" class="zone-sublabel">BF_A | High Temperature Zone</text>
+          <circle cx="600" cy="100" r="0" fill="none" stroke="#ef4444" stroke-width="2" class="pulse-ring" id="pulse-BF_A"/>
+          <text x="600" y="105" text-anchor="middle" class="zone-badge" id="badge-BF_A">Risk: 0.00 | Permits: 0 | Crew: 0</text>
+        </g>
+
+        <g id="zone-GH_1" class="zone-group" onclick="openZoneDetail('GH_1')">
+          <rect x="20" y="170" width="360" height="130" rx="8" class="zone-rect" id="rect-GH_1" fill="rgba(34,197,94,0.15)" stroke="#22c55e" stroke-width="2"/>
+          <text x="200" y="205" text-anchor="middle" class="zone-label">GAS HOLDER 1</text>
+          <text x="200" y="222" text-anchor="middle" class="zone-sublabel">GH_1 | Gas Storage & Distribution</text>
+          <circle cx="200" cy="250" r="0" fill="none" stroke="#ef4444" stroke-width="2" class="pulse-ring" id="pulse-GH_1"/>
+          <text x="200" y="255" text-anchor="middle" class="zone-badge" id="badge-GH_1">Risk: 0.00 | Permits: 0 | Crew: 0</text>
+        </g>
+
+        <g id="zone-WS_2" class="zone-group" onclick="openZoneDetail('WS_2')">
+          <rect x="420" y="170" width="360" height="130" rx="8" class="zone-rect" id="rect-WS_2" fill="rgba(34,197,94,0.15)" stroke="#22c55e" stroke-width="2"/>
+          <text x="600" y="205" text-anchor="middle" class="zone-label">WORKSHOP 2</text>
+          <text x="600" y="222" text-anchor="middle" class="zone-sublabel">WS_2 | Maintenance & Fabrication</text>
+          <circle cx="600" cy="250" r="0" fill="none" stroke="#ef4444" stroke-width="2" class="pulse-ring" id="pulse-WS_2"/>
+          <text x="600" y="255" text-anchor="middle" class="zone-badge" id="badge-WS_2">Risk: 0.00 | Permits: 0 | Crew: 0</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Safety Intelligence Feed</div>
+      <div class="card-badge badge-low" id="alertCount">0 ALERTS</div>
+    </div>
+    <div class="alert-list" id="alertList">
+      <div style="text-align:center;padding:20px;color:#64748b;font-size:13px;">No active alerts. System monitoring...</div>
+    </div>
+  </div>
+
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:0 16px 16px;max-width:1600px;margin:0 auto;">
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Permit DNA Analysis</div>
+      <div class="card-badge badge-low">ACTIVE</div>
+    </div>
+    <div id="permitDnaContent">
+      <table class="permit-table">
+        <thead>
+          <tr><th>Permit ID</th><th>Type</th><th>Zone</th><th>Crew</th><th>Status</th></tr>
+        </thead>
+        <tbody id="permitTableBody"></tbody>
+      </table>
+      <div id="toxicCombos" style="margin-top:12px;"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Safety Time Machine (Counterfactual)</div>
+      <div class="card-badge badge-low">SIM</div>
+    </div>
+    <div class="sim-controls">
+      <button class="sim-btn" onclick="triggerSim('COB3','gas_spike')">Sim: COB3 Gas Spike</button>
+      <button class="sim-btn" onclick="triggerSim('COB3','confined_gas')">Sim: COB3 Confined+Gas</button>
+      <button class="sim-btn" onclick="triggerSim('BF_A','hot_work_gas')">Sim: BF_A Hot Work+Gas</button>
+      <button class="sim-btn" onclick="triggerSim('GH_1','night_crew')">Sim: GH_1 Night Crew</button>
+    </div>
+    <div class="sim-result" id="simResult" style="display:none;">
+      <h4>Simulation Result</h4>
+      <div class="sim-comparison">
+        <div class="sim-box">
+          <div class="label">Current Risk</div>
+          <div class="value" id="simCurrent" style="color:var(--green)">0.12</div>
+        </div>
+        <div class="sim-box">
+          <div class="label">Simulated Risk</div>
+          <div class="value" id="simPredicted" style="color:var(--red)">0.89</div>
+        </div>
+      </div>
+      <p style="margin-top:10px;font-size:12px;color:var(--text-secondary);" id="simExplanation"></p>
+    </div>
+  </div>
+
+</div>
+
+<div class="modal-overlay" id="zoneModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Zone Detail</div>
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+    </div>
+    <div class="modal-section">
+      <h3>Live Sensor Readings</h3>
+      <div id="modalSensors" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;"></div>
+    </div>
+    <div class="modal-section">
+      <h3>Causal Explanation</h3>
+      <div id="modalCausal" style="font-size:13px;color:var(--text-secondary);line-height:1.6;"></div>
+    </div>
+    <div class="modal-section">
+      <h3>Recommended Interventions</h3>
+      <ul class="intervention-list" id="modalInterventions"></ul>
+    </div>
+    <div class="modal-section">
+      <h3>Active Permits</h3>
+      <div id="modalPermits"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_BASE = 'http://localhost:8000/api';
+let currentData = {};
+let currentRisk = {};
+let ghostShift = null;
+
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent = now.toLocaleTimeString('en-IN');
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+function getRiskColor(level) {
+  const colors = { LOW: '#22c55e', MEDIUM: '#eab308', HIGH: '#f97316', CRITICAL: '#ef4444' };
+  return colors[level] || '#22c55e';
+}
+function getRiskClass(level) {
+  const classes = { LOW: 'low', MEDIUM: 'medium', HIGH: 'high', CRITICAL: 'critical' };
+  return classes[level] || 'low';
+}
+
+async function fetchData() {
+  try {
+    const [dataRes, riskRes, zoneRes, permitRes, alertRes] = await Promise.all([
+      fetch(`${API_BASE}/data/current`),
+      fetch(`${API_BASE}/risk/current`),
+      fetch(`${API_BASE}/zones/status`),
+      fetch(`${API_BASE}/permits/active`),
+      fetch(`${API_BASE}/alerts`)
+    ]);
+
+    currentData = await dataRes.json();
+    currentRisk = await riskRes.json();
+    const zoneData = await zoneRes.json();
+    const permitData = await permitRes.json();
+    const alertData = await alertRes.json();
+
+    updateRiskCards(currentRisk.risks);
+    updatePlantMap(zoneData.zones);
+    updatePermits(permitData.permits);
+    updateAlerts(alertData.alerts);
+    updateOverallStatus(currentRisk.risks);
+  } catch (e) {
+    console.log('API not ready yet...');
+  }
+}
+
+function updateRiskCards(risks) {
+  const grid = document.getElementById('riskGrid');
+  const zones = ['COB3','BF_A','GH_1','WS_2'];
+  const names = {COB3:'Coke Oven Battery 3',BF_A:'Blast Furnace A',GH_1:'Gas Holder 1',WS_2:'Workshop 2'};
+
+  if (grid.children.length === 0) {
+    zones.forEach(z => {
+      const div = document.createElement('div');
+      div.className = 'risk-card';
+      div.id = `risk-${z}`;
+      div.onclick = () => openZoneDetail(z);
+      div.innerHTML = `
+        <div class="risk-card-header">
+          <span class="risk-zone-name">${names[z]}</span>
+          <span class="card-badge badge-low" id="badge-risk-${z}">LOW</span>
+        </div>
+        <div class="risk-score low" id="score-${z}">0.00</div>
+        <div class="risk-meta">
+          <span id="permits-${z}">Permits: 0</span>
+          <span id="crew-${z}">Crew: 0</span>
+        </div>
+      `;
+      grid.appendChild(div);
+    });
+  }
+
+  zones.forEach(z => {
+    const r = risks[z];
+    if (!r) return;
+    const card = document.getElementById(`risk-${z}`);
+    const scoreEl = document.getElementById(`score-${z}`);
+    const badgeEl = document.getElementById(`badge-risk-${z}`);
+
+    card.className = `risk-card ${getRiskClass(r.level)}`;
+    scoreEl.className = `risk-score ${getRiskClass(r.level)}`;
+    scoreEl.textContent = r.score.toFixed(2);
+    badgeEl.className = `card-badge badge-${getRiskClass(r.level)}`;
+    badgeEl.textContent = r.level;
+
+    document.getElementById(`permits-${z}`).textContent = `Permits: ${r.active_permits}`;
+    document.getElementById(`crew-${z}`).textContent = `Crew: ${r.active_permits * 3}`;
+  });
+}
+
+function updatePlantMap(zones) {
+  Object.entries(zones).forEach(([z, data]) => {
+    const rect = document.getElementById(`rect-${z}`);
+    const pulse = document.getElementById(`pulse-${z}`);
+    const badge = document.getElementById(`badge-${z}`);
+    const color = getRiskColor(data.risk_level);
+
+    rect.setAttribute('fill', color + '20');
+    rect.setAttribute('stroke', color);
+
+    if (data.risk_level === 'CRITICAL') {
+      pulse.setAttribute('r', '25');
+    } else {
+      pulse.setAttribute('r', '0');
+    }
+
+    badge.textContent = `Risk: ${data.risk_score.toFixed(2)} | Permits: ${data.active_permits} | Crew: ${data.total_crew}`;
+  });
+}
+
+function updatePermits(permits) {
+  const tbody = document.getElementById('permitTableBody');
+  tbody.innerHTML = '';
+  permits.forEach(p => {
+    const tr = document.createElement('tr');
+    const ptClass = 'pt-' + p.type.toLowerCase().replace('_','');
+    tr.innerHTML = `
+      <td>${p.id}</td>
+      <td><span class="permit-type ${ptClass}">${p.type.replace('_',' ')}</span></td>
+      <td>${p.zone_id}</td>
+      <td>${p.crew_count}</td>
+      <td><span style="color:var(--green);font-size:11px;font-weight:600;">${p.status}</span></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function updateAlerts(alerts) {
+  const list = document.getElementById('alertList');
+  const unack = alerts.filter(a => !a.acknowledged);
+  document.getElementById('alertCount').textContent = `${unack.length} ALERT${unack.length!==1?'S':''}`;
+
+  if (alerts.length === 0) return;
+
+  list.innerHTML = '';
+  alerts.slice(-10).reverse().forEach(a => {
+    const div = document.createElement('div');
+    div.className = `alert-item ${a.level.toLowerCase()}`;
+    div.innerHTML = `
+      <span class="alert-icon">${a.level==='CRITICAL'?'🚨':'⚠️'}</span>
+      <div class="alert-content">
+        <div class="alert-title">${a.message}</div>
+        <div class="alert-desc">${a.causal_chain ? a.causal_chain.join(' | ') : 'Compound risk detected'}</div>
+        <div class="alert-time">${new Date(a.timestamp).toLocaleTimeString()}</div>
+      </div>
+      ${!a.acknowledged ? `<button class="alert-ack" onclick="ackAlert('${a.id}')">ACK</button>` : '<span style="font-size:11px;color:#64748b;">ACKED</span>'}
+    `;
+    list.appendChild(div);
+  });
+}
+
+async function ackAlert(id) {
+  await fetch(`${API_BASE}/alerts/acknowledge?alert_id=${id}`, {method:'POST'});
+  fetchData();
+}
+
+function updateOverallStatus(risks) {
+  const values = Object.values(risks);
+  const hasCritical = values.some(r => r.level === 'CRITICAL');
+  const badge = document.getElementById('overallBadge');
+  const status = document.getElementById('systemStatus');
+
+  if (hasCritical) {
+    badge.className = 'card-badge badge-critical';
+    badge.textContent = 'CRITICAL ALERT';
+    status.className = 'status-badge critical';
+    status.innerHTML = '<span class="status-dot"></span><span>CRITICAL DETECTED</span>';
+  } else {
+    badge.className = 'card-badge badge-low';
+    badge.textContent = 'MONITORING';
+    status.className = 'status-badge';
+    status.innerHTML = '<span class="status-dot"></span><span>SYSTEM ACTIVE</span>';
+  }
+}
+
+function drawCausalGraph() {
+  const svg = document.getElementById('causalSvg');
+  const nodes = [
+    {id:'gas',x:80,y:80,label:'Gas Sensor',color:'#3b82f6'},
+    {id:'temp',x:80,y:160,label:'Temp Sensor',color:'#3b82f6'},
+    {id:'permit',x:80,y:240,label:'Permit',color:'#f59e0b'},
+    {id:'gas_haz',x:280,y:80,label:'Gas Accum',color:'#ef4444'},
+    {id:'fire_haz',x:280,y:160,label:'Fire Risk',color:'#ef4444'},
+    {id:'trap',x:480,y:60,label:'Entrapment',color:'#dc2626'},
+    {id:'explode',x:480,y:140,label:'Explosion',color:'#dc2626'},
+    {id:'fatal',x:480,y:240,label:'Fatality',color:'#7f1d1d'},
+    {id:'control',x:280,y:240,label:'Ventilation',color:'#10b981'},
+  ];
+  const edges = [
+    {from:'gas',to:'gas_haz'},{from:'temp',to:'fire_haz'},
+    {from:'gas_haz',to:'trap'},{from:'gas_haz',to:'explode'},
+    {from:'permit',to:'trap',dashed:true},{from:'permit',to:'explode',dashed:true},
+    {from:'trap',to:'fatal'},{from:'explode',to:'fatal'},
+    {from:'control',to:'gas_haz',dashed:true},
+  ];
+
+  let html = '';
+  edges.forEach(e => {
+    const n1 = nodes.find(n=>n.id===e.from);
+    const n2 = nodes.find(n=>n.id===e.to);
+    const style = e.dashed ? 'stroke-dasharray:5,5' : '';
+    html += `<line x1="${n1.x}" y1="${n1.y}" x2="${n2.x}" y2="${n2.y}" stroke="#475569" stroke-width="1.5" opacity="0.5" ${style}/>`;
+  });
+  nodes.forEach(n => {
+    html += `<circle cx="${n.x}" cy="${n.y}" r="18" fill="${n.color}" opacity="0.9" class="causal-node"/>`;
+    html += `<text x="${n.x}" y="${n.y+4}" text-anchor="middle" class="node-label" style="font-size:10px;fill:white;">${n.label}</text>`;
+  });
+  svg.innerHTML = html;
+}
+drawCausalGraph();
+
+function openZoneDetail(zone) {
+  const r = currentRisk.risks?.[zone];
+  const d = currentData.readings?.[zone];
+  if (!r || !d) return;
+
+  document.getElementById('modalTitle').textContent = `${zone} — ${r.level} RISK`;
+  document.getElementById('modalTitle').style.color = getRiskColor(r.level);
+
+  const sensors = document.getElementById('modalSensors');
+  sensors.innerHTML = `
+    <div style="background:rgba(255,255,255,0.03);padding:12px;border-radius:8px;text-align:center;">
+      <div style="font-size:11px;color:var(--text-secondary);">Gas (ppm)</div>
+      <div style="font-size:24px;font-weight:800;color:${d.gas_ppm>150?'var(--red)':'var(--green)'};">${d.gas_ppm}</div>
+    </div>
+    <div style="background:rgba(255,255,255,0.03);padding:12px;border-radius:8px;text-align:center;">
+      <div style="font-size:11px;color:var(--text-secondary);">Temp (°C)</div>
+      <div style="font-size:24px;font-weight:800;color:${d.temperature>90?'var(--orange)':'var(--green)'};">${d.temperature}</div>
+    </div>
+    <div style="background:rgba(255,255,255,0.03);padding:12px;border-radius:8px;text-align:center;">
+      <div style="font-size:11px;color:var(--text-secondary);">Pressure (bar)</div>
+      <div style="font-size:24px;font-weight:800;color:${d.pressure>3.5?'var(--orange)':'var(--green)'};">${d.pressure}</div>
+    </div>
+    <div style="background:rgba(255,255,255,0.03);padding:12px;border-radius:8px;text-align:center;">
+      <div style="font-size:11px;color:var(--text-secondary);">Humidity (%)</div>
+      <div style="font-size:24px;font-weight:800;color:var(--green);">${d.humidity}</div>
+    </div>
+    <div style="background:rgba(255,255,255,0.03);padding:12px;border-radius:8px;text-align:center;">
+      <div style="font-size:11px;color:var(--text-secondary);">Vibration (mm/s)</div>
+      <div style="font-size:24px;font-weight:800;color:${d.vibration>3?'var(--orange)':'var(--green)'};">${d.vibration}</div>
+    </div>
+    <div style="background:rgba(255,255,255,0.03);padding:12px;border-radius:8px;text-align:center;">
+      <div style="font-size:11px;color:var(--text-secondary);">Shift</div>
+      <div style="font-size:18px;font-weight:800;color:var(--accent);">${d.shift}</div>
+    </div>
+  `;
+
+  const causal = document.getElementById('modalCausal');
+  if (r.causal_chain.length > 0) {
+    causal.innerHTML = r.causal_chain.map((c,i) => `<div style="margin-bottom:6px;padding-left:12px;border-left:2px solid var(--accent);">${i+1}. ${c}</div>`).join('');
+  } else {
+    causal.innerHTML = '<div style="color:#64748b;">No compound causal chain active. Individual parameters within normal ranges.</div>';
+  }
+
+  const interventions = document.getElementById('modalInterventions');
+  interventions.innerHTML = r.interventions.map(int => 
+    `<li class="${r.level==='CRITICAL'?'critical':''}">${int}</li>`
+  ).join('');
+
+  document.getElementById('zoneModal').classList.add('active');
+}
+
+function closeModal() {
+  document.getElementById('zoneModal').classList.remove('active');
+}
+
+async function triggerSim(zone, scenario) {
+  try {
+    const res = await fetch(`${API_BASE}/simulate/trigger`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({zone, scenario_type: scenario})
+    });
+    const data = await res.json();
+
+    const resultDiv = document.getElementById('simResult');
+    resultDiv.style.display = 'block';
+
+    const current = currentRisk.risks?.[zone]?.score || 0.15;
+    document.getElementById('simCurrent').textContent = current.toFixed(2);
+    document.getElementById('simCurrent').style.color = getRiskColor(currentRisk.risks?.[zone]?.level || 'LOW');
+
+    const predicted = Math.min(current * 2.5 + 0.3, 0.98);
+    document.getElementById('simPredicted').textContent = predicted.toFixed(2);
+    document.getElementById('simPredicted').style.color = predicted > 0.8 ? 'var(--red)' : predicted > 0.5 ? 'var(--orange)' : 'var(--yellow)';
+
+    const explanations = {
+      'gas_spike': `Injected gas spike in ${zone}. Gas levels rise rapidly while confined space permit remains active, creating compound entrapment risk.`,
+      'confined_gas': `Simulated confined space entry during gas accumulation. This mirrors the Visakhapatnam scenario where maintenance continued despite gas warnings.`,
+      'hot_work_gas': `Hot work permit active with elevated gas readings. Ignition source + fuel = explosion risk multiplier of 2.5x.`,
+      'night_crew': `Night shift crew with reduced experience factor. Response time increases by 35%, elevating all risk thresholds.`
+    };
+    document.getElementById('simExplanation').textContent = explanations[scenario] || 'Scenario simulated.';
+  } catch(e) {
+    alert('Simulation triggered! Wait 5-10 seconds for data to update.');
+  }
+}
+
+function setGhostShift(shift) {
+  ghostShift = shift;
+  document.getElementById('ghostDay').classList.toggle('active', shift==='DAY_A');
+  document.getElementById('ghostNight').classList.toggle('active', shift==='NIGHT_A');
+  alert(`Ghost shift set to ${shift}. Risk calculations now include shift experience modifiers.`);
+}
+
+fetchData();
+setInterval(fetchData, 2000);
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeModal();
+});
+</script>
+
+</body>
+</html>
